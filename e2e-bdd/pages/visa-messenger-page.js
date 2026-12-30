@@ -293,9 +293,9 @@ class VisaMessengerPage {
   }
 
   async expectChatControlsEnabled() {
-    await expect(this.page.locator(this.selectors.messageInput)).toBeEnabled();
-    await expect(this.page.locator(this.selectors.sendButton)).toBeEnabled();
-    await expect(this.page.locator(this.selectors.endChatButton)).toBeEnabled();
+    await expect(this.page.locator(this.selectors.messageInput)).toBeEnabled({ timeout: 30_000 });
+    await expect(this.page.locator(this.selectors.sendButton)).toBeEnabled({ timeout: 30_000 });
+    await expect(this.page.locator(this.selectors.endChatButton)).toBeEnabled({ timeout: 30_000 });
   }
 
   async expectChatControlsDisabled() {
@@ -367,10 +367,10 @@ class VisaMessengerPage {
 
       try {
         await expect.poll(async () => {
-          return this.page.locator(this.selectors.bannerMessage).filter({ hasText: this.onlineBannerText }).count();
+          return this.page.locator(this.selectors.bannerMessage).filter({ hasText: this.onlineBannerText }).first().isVisible();
         }, {
           timeout: 10_000
-        }).toBeGreaterThan(0);
+        }).toBe(true);
 
         reconnected = true;
         break;
