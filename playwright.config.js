@@ -2,7 +2,7 @@ const { defineConfig, devices } = require('@playwright/test');
 const { defineBddConfig } = require('playwright-bdd');
 
 const port = Number(process.env.PLAYWRIGHT_PORT || 3000);
-const baseURL = 'https://ukvi-visa.internal.uat.sas-notprod.homeoffice.gov.uk/';
+const baseURL = process.env.PLAYWRIGHT_BASE_URL || `http://localhost:${port}`;
 const testDir = defineBddConfig({
   features: 'e2e-bdd/features/**/*.feature',
   steps: 'e2e-bdd/steps/**/*.js',
