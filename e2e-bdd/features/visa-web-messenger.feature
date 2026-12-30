@@ -24,7 +24,7 @@ Feature: VISA web messenger core and guided journeys
     When I hide the cookie acceptance message
     Then I should not see the hide cookie message button
 
-   Scenario: Feedback link is displayed
+  Scenario: Feedback link is displayed
     Given I open the VISA web messenger
     Then I should see the feedback link
 
@@ -92,10 +92,10 @@ Feature: VISA web messenger core and guided journeys
       | Study                     |
       | Visits                    |
       | Settlement                |
-      | eVisa                     |
       | British National Overseas |
       | Marriage and Family       |
       | Ukraine                   |
+      | My UKVI Account           |
       | Something Else            |
 
   Scenario: Work journey with yes continuation
@@ -107,14 +107,14 @@ Feature: VISA web messenger core and guided journeys
       | Within the UK  |
     When I click the quick reply button "Outside the UK"
     Then I should see the following quick reply buttons
-      | About Skilled Worker Visa |
-      | Eligibility               |
-      | How To Apply              |
-      | Post Decision             |
-      | Sponsor a Skilled Worker  |
-      | eVisa Issue               |
+      | About Skilled Worker Visa    |
+      | Eligibility                  |
+      | How To Apply                 |
+      | Post Decision                |
+      | Sponsor a Skilled Worker     |
+      | eVisa Issue                  |
       | Visa Application In Progress |
-      | Something Else            |
+      | Something Else               |
     When I click the quick reply button "About Skilled Worker Visa"
     Then I should see the following quick reply buttons
       | Yes |
@@ -143,15 +143,15 @@ Feature: VISA web messenger core and guided journeys
       | Within the UK  |
     When I click the quick reply button "Outside the UK"
     Then I should see the following quick reply buttons
-      | About Student Visa |
-      | Eligibility |
-      | How To Apply |
-      | Post Decision |
-      | About Graduate Visa |
-      | Sponsor a Student |
-      | eVisa Issue |
+      | About Student Visa           |
+      | Eligibility                  |
+      | How To Apply                 |
+      | Post Decision                |
+      | About Graduate Visa          |
+      | Sponsor a Student            |
+      | eVisa Issue                  |
       | Visa Application In Progress |
-      | Something Else |
+      | Something Else               |
     When I click the quick reply button "About Student Visa"
     Then I should see the following quick reply buttons
       | Yes |
@@ -169,7 +169,7 @@ Feature: VISA web messenger core and guided journeys
       | Yes |
       | No  |
     When I click the quick reply button "No"
-    Then I should see the assistant message containing "survey"
+    Then I should see the assistant message containing "We hope you’ve found this service useful. Please visit again if you have further questions."
 
   Scenario: Study journey negative path with free-text responses
     Given I open the VISA web messenger
@@ -183,7 +183,7 @@ Feature: VISA web messenger core and guided journeys
     When I click the quick reply button "Yes"
     Then I should see the assistant message containing "How can we help you today? Please enter your query"
     When I send the message "User First Message"
-    Then I should see the assistant message containing "I’m sorry I didn’t understand your question. Please rephrase the question and ask me again"
+    Then I should see the assistant message containing "I'm sorry, I didn't understand your question. Please rephrase the question and ask me again"
     And I should see message metadata prefixed with "Digital assistant at"
     When I send the message "User Second Message"
     Then I should see the assistant message containing "I’m sorry I didn’t understand your question"

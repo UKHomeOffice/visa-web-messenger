@@ -9,21 +9,26 @@ const testDir = defineBddConfig({
   outputDir: '.features-gen'
 });
 
-module.exports = defineConfig({
+export default defineConfig({
   testDir,
-  fullyParallel: true,
-  retries: process.env.CI ? 2 : 0,
-  timeout: 180_000,
+  timeout: 80_000,
   expect: {
-    timeout: 15_000
+    timeout: 6000,
   },
+  fullyParallel: true,
+  workers: 1,
+  forbidOnly: !!process.env.CI,
+  retries: process.env.CI ? 2 : 1,
   reporter: [['html', { open: 'never' }], ['list']],
   use: {
     baseURL,
-    trace: 'on-first-retry',
+    viewport: null,
     screenshot: 'only-on-failure',
-    video: 'retain-on-failure'
+    video: 'retain-on-failure',
+    trace: 'on-first-retry',
+    headless: !!process.env.CI,
   },
+
   webServer: process.env.PLAYWRIGHT_BASE_URL
     ? undefined
     : {
@@ -32,17 +37,18 @@ module.exports = defineConfig({
       reuseExistingServer: !process.env.CI,
       timeout: 120_000
     },
+
   projects: [
     {
       name: 'chromium',
-      grepInvert: /@history/,
-      use: { ...devices['Desktop Chrome'] }
-    },
-    {
-      name: 'chromium-history',
-      grep: /@history/,
-      fullyParallel: false,
-      use: { ...devices['Desktop Chrome'] }
+      use: {
+        browserName: 'chromium',
+        launchOptions: {
+          args: ['--start-maximized'],
+        },
+        video: 'on', //Options => 'on', 'off', 'retain-on-failure' or 'on-first-retry'
+        screenshot: 'on', //Options => 'on', 'off', 'only-on-failure' or 'on-first-retry'
+      },
     }
-  ]
+  ],
 });
