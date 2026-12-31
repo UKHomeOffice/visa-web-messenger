@@ -5,14 +5,11 @@ type Pages = {
   visaPage: VisaMessengerPage;
 };
 
-export const test = base.extend<{ pages: Pages; visaPage: VisaMessengerPage }>({
+export const test = base.extend<{ pages: Pages}>({
   pages: async ({ page, context }, use) => {
     await use({
       visaPage: new VisaMessengerPage(page, context)
     });
-  },
-  visaPage: async ({ pages }, use) => {
-    await use(pages.visaPage);
   },
 });
 
