@@ -120,6 +120,7 @@ Feature: VISA web messenger core and guided journeys
       | Marriage and Family       |
       | Ukraine                   |
       | My UKVI Account           |
+      | My UKVI Account           |
       | Something Else            |
 #**************************************************************************
 #
@@ -140,7 +141,14 @@ Feature: VISA web messenger core and guided journeys
       | Post Decision                |
       | Sponsor a Skilled Worker     |
       | eVisa Issue                  |
+      | About Skilled Worker Visa    |
+      | Eligibility                  |
+      | How To Apply                 |
+      | Post Decision                |
+      | Sponsor a Skilled Worker     |
+      | eVisa Issue                  |
       | Visa Application In Progress |
+      | Something Else               |
       | Something Else               |
     When I click the quick reply button "About Skilled Worker Visa"
     Then I should see the following quick reply buttons
@@ -183,7 +191,15 @@ Feature: VISA web messenger core and guided journeys
       | About Graduate Visa          |
       | Sponsor a Student            |
       | eVisa Issue                  |
+      | About Student Visa           |
+      | Eligibility                  |
+      | How To Apply                 |
+      | Post Decision                |
+      | About Graduate Visa          |
+      | Sponsor a Student            |
+      | eVisa Issue                  |
       | Visa Application In Progress |
+      | Something Else               |
       | Something Else               |
     When I click the quick reply button "About Student Visa"
     Then I should see the following quick reply buttons
@@ -275,3 +291,6 @@ Feature: VISA web messenger core and guided journeys
     And I refresh the page
     Then I should be able to fetch older history by scrolling to top
     And the top message should be "sequential message 1"
+#**************************************************************************
+#
+#**************************************************************************

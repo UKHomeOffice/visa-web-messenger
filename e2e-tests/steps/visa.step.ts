@@ -1,9 +1,12 @@
 import { expect } from '@playwright/test';
-import { Given, Then, When } from '../fixture/fixtures';
+import { test } from '../fixture/fixtures';
+import { createBdd } from 'playwright-bdd';
 
 type StepDataTable = {
   raw(): string[][];
 };
+
+const { Given, When, Then } = createBdd(test);
 
 Given('I open the VISA web messenger', async ({ visaPage }) => {
   await visaPage.gotoHome();
