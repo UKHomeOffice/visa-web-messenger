@@ -1,4 +1,4 @@
-FROM quay.io/ukhomeofficedigital/hof-nodejs:24.21.0-alpine3.24-v4@sha256:c5d1333e7e965464258596faf4ac16a0eadd36029270ed0d8d94ec9003cae19d AS builder
+FROM quay.io/ukhomeofficedigital/hof-nodejs:24.24.0_5-alpine@sha256:cc4d0b2118b0f8db31ebfa3927adac910f467a752a19f3c1d4c454b70fb4f89d AS builder
 
 USER root
 
@@ -46,14 +46,14 @@ RUN yarn build
 
 # Create production image
 
-FROM nginx:stable-alpine@sha256:0985e772fb9f729e6fa0980da05fca5d9c468e870eed43071545afa9d2e27d94 AS final
+FROM nginx:1.30.9-alpine@sha256:f4d899d80aace5e118306956588eb256be0a1bcac97058d98e4788cd1c9082d5 AS final
 
 USER root
 
 WORKDIR /app
 
-# Patch CVE-2026-93990 (libexpat) present in the pinned base image
-RUN apk upgrade --no-cache libexpat
+# Apply the Alpine fixes for CVE-2026-140044 and CVE-2026-4738 not yet in the pinned base.
+RUN apk upgrade --no-cache busybox busybox-binsh ssl_client zlib
 
 # Remove default NGINX config
 RUN rm /etc/nginx/conf.d/default.conf
@@ -76,7 +76,7 @@ USER 999
 HEALTHCHECK --interval=5m --timeout=3s \
     CMD curl --fail http://localhost:8080 || exit 1
 
-EXPOSE 80
+EXPOSE 8080
 
 # Generate the env values at runtime and start nginx
 CMD ["sh", "-c", "./generate-env.sh && nginx -g 'daemon off;'"]
