@@ -1,34 +1,49 @@
-const { expect } = require('@playwright/test');
+import { expect } from '@playwright/test';
+import type { BrowserContext, Locator, Page } from '@playwright/test';
 
-class VisaMessengerPage {
-  constructor(page, context) {
+export class VisaMessengerPage {
+  readonly page: Page;
+  readonly context: BrowserContext;
+  readonly acceptCookiesButton: Locator;
+  readonly rejectCookiesButton: Locator;
+  readonly hideCookiesMessage: Locator;
+  readonly viewCookiesLink: Locator;
+  readonly messageInput: Locator;
+  readonly sendButton: Locator;
+  readonly endChatButton: Locator;
+  readonly inboundMessageWrapper: Locator;
+  readonly outboundMessageWrapper: Locator;
+  readonly messageMetadata: Locator;
+  readonly bannerMessage: Locator;
+  readonly endChatModal: Locator;
+  readonly closeEndChatButton: Locator;
+  readonly confirmEndChatButton: Locator;
+  readonly characterCounter: Locator;
+  readonly offlineBannerText = 'You are currently offline. Messages cannot be sent until reconnected to the internet.';
+  readonly onlineBannerText = 'You are now online. Messages can now be sent.';
+  private lastOutboundCount = 0;
+  private lastInboundCountAfterRefresh = 0;
+  private sequentialMessageIndex = 0;
+  private sequentialPrefix = '';
+
+  constructor(page: Page, context: BrowserContext) {
     this.page = page;
     this.context = context;
-    this.offlineBannerText = 'You are currently offline. Messages cannot be sent until reconnected to the internet.';
-    this.onlineBannerText = 'You are now online. Messages can now be sent.';
-
-    this.selectors = {
-      acceptCookies: '#cookies-accept',
-      rejectCookies: '#cookies-reject',
-      hideCookiesMessage: '#hide-accept-message',
-      viewCookiesLink: 'a:has-text("View cookies")',
-      messageInput: '[data-testid="message-input"]',
-      sendButton: '[data-testid="send-message-button"]',
-      endChatButton: '[data-testid="end-chat-button"]',
-      inboundMessageWrapper: '[data-testid="inbound-message-wrapper"]',
-      outboundMessageWrapper: '[data-testid="outbound-message-wrapper"]',
-      messageMetadata: '[data-testid="message-metadata"]',
-      bannerMessage: '[data-testid="banner-message"]',
-      endChatModal: '[data-testid="end-chat-modal"]',
-      closeEndChatButton: '[data-testid="close-end-chat-modal-button"]',
-      confirmEndChatButton: '[data-testid="confirm-end-chat-button"]',
-      characterCounter: '[data-testid="character-counter"]'
-    };
-
-    this.lastOutboundCount = 0;
-    this.lastInboundCountAfterRefresh = 0;
-    this.sequentialMessageIndex = 0;
-    this.sequentialPrefix = '';
+    this.acceptCookiesButton = page.locator('#cookies-accept');
+    this.rejectCookiesButton = page.locator('#cookies-reject');
+    this.hideCookiesMessage = page.locator('#hide-accept-message');
+    this.viewCookiesLink = page.locator('a:has-text("View cookies")');
+    this.messageInput = page.locator('[data-testid="message-input"]');
+    this.sendButton = page.locator('[data-testid="send-message-button"]');
+    this.endChatButton = page.locator('[data-testid="end-chat-button"]');
+    this.inboundMessageWrapper = page.locator('[data-testid="inbound-message-wrapper"]');
+    this.outboundMessageWrapper = page.locator('[data-testid="outbound-message-wrapper"]');
+    this.messageMetadata = page.locator('[data-testid="message-metadata"]');
+    this.bannerMessage = page.locator('[data-testid="banner-message"]');
+    this.endChatModal = page.locator('[data-testid="end-chat-modal"]');
+    this.closeEndChatButton = page.locator('[data-testid="close-end-chat-modal-button"]');
+    this.confirmEndChatButton = page.locator('[data-testid="confirm-end-chat-button"]');
+    this.characterCounter = page.locator('[data-testid="character-counter"]');
   }
 
   async gotoHome() {
@@ -40,33 +55,33 @@ class VisaMessengerPage {
   }
 
   async acceptCookies() {
-    await this.page.locator(this.selectors.acceptCookies).click();
+    await this.acceptCookiesButton.click();
   }
 
   async rejectCookies() {
-    await this.page.locator(this.selectors.rejectCookies).click();
+    await this.rejectCookiesButton.click();
   }
 
   async hideCookieAcceptance() {
-    await this.page.locator(this.selectors.hideCookiesMessage).click();
+    await this.hideCookiesMessage.click();
   }
 
   async acceptCookiesIfVisible() {
-    if (await this.page.locator(this.selectors.acceptCookies).count()) {
+    if (await this.acceptCookiesButton.count()) {
       await this.acceptCookies();
     }
   }
 
   async hideCookieAcceptanceIfVisible() {
-    if (await this.page.locator(this.selectors.hideCookiesMessage).count()) {
+    if (await this.hideCookiesMessage.count()) {
       await this.hideCookieAcceptance();
     }
   }
 
-  async sendMessage(message) {
-    this.lastOutboundCount = await this.page.locator(this.selectors.outboundMessageWrapper).count();
-    const messageInput = this.page.locator(this.selectors.messageInput);
-    const sendButton = this.page.locator(this.selectors.sendButton);
+  async sendMessage(message: string) {
+    this.lastOutboundCount = await this.outboundMessageWrapper.count();
+    const messageInput = this.messageInput;
+    const sendButton = this.sendButton;
 
     for (let attempt = 1; attempt <= 4; attempt += 1) {
       await this.waitForChatReadyOrJourney();
@@ -103,27 +118,27 @@ class VisaMessengerPage {
   }
 
   async openEndChatDialog() {
-    await this.page.locator(this.selectors.endChatButton).click();
+    await this.endChatButton.click();
   }
 
   async cancelEndChat() {
-    await this.page.locator(this.selectors.closeEndChatButton).click();
+    await this.closeEndChatButton.click();
   }
 
   async confirmEndChat() {
-    await this.page.locator(this.selectors.confirmEndChatButton).click();
+    await this.confirmEndChatButton.click();
   }
 
-  async fillInput(value) {
-    await this.page.locator(this.selectors.messageInput).fill(value);
+  async fillInput(value: string) {
+    await this.messageInput.fill(value);
   }
 
-  async typeInput(value) {
-    await this.page.locator(this.selectors.messageInput).type(value);
+  async typeInput(value: string) {
+    await this.messageInput.type(value);
   }
 
   async getInputValue() {
-    return this.page.locator(this.selectors.messageInput).inputValue();
+    return this.messageInput.inputValue();
   }
 
   async openFooterAccessibility() {
@@ -138,13 +153,13 @@ class VisaMessengerPage {
     await this.page.goBack();
   }
 
-  async clickQuickReply(buttonText) {
+  async clickQuickReply(buttonText: string) {
     await this.page.getByRole('button', { name: buttonText, exact: true }).first().click();
   }
 
   async waitForChatReadyOrJourney() {
-    const messageInput = this.page.locator(this.selectors.messageInput);
-    const sendButton = this.page.locator(this.selectors.sendButton);
+    const messageInput = this.messageInput;
+    const sendButton = this.sendButton;
     for (let attempt = 1; attempt <= 10; attempt += 1) {
       if (await this.isComposerReady()) {
         return;
@@ -172,12 +187,12 @@ class VisaMessengerPage {
   }
 
   async isComposerReady() {
-    const inputEnabled = await this.page.locator(this.selectors.messageInput).isEnabled().catch(() => false);
-    const sendEnabled = await this.page.locator(this.selectors.sendButton).isEnabled().catch(() => false);
+    const inputEnabled = await this.messageInput.isEnabled().catch(() => false);
+    const sendEnabled = await this.sendButton.isEnabled().catch(() => false);
     return inputEnabled && sendEnabled;
   }
 
-  async tryJourneyRecoveryClick(label) {
+  async tryJourneyRecoveryClick(label: string): Promise<boolean> {
     const quickReply = this.page.getByRole('button', { name: label, exact: true }).first();
     if (!(await quickReply.isVisible().catch(() => false))) {
       return false;
@@ -198,7 +213,7 @@ class VisaMessengerPage {
 
     if (this.sequentialPrefix && this.sequentialMessageIndex > 0) {
       await expect.poll(async () => {
-        return this.page.locator(this.selectors.inboundMessageWrapper).filter({
+        return this.inboundMessageWrapper.filter({
           hasText: `${this.sequentialPrefix} ${this.sequentialMessageIndex}`
         }).count();
       }, {
@@ -207,17 +222,17 @@ class VisaMessengerPage {
       }).toBeGreaterThan(0);
     }
 
-    this.lastInboundCountAfterRefresh = await this.page.locator(this.selectors.inboundMessageWrapper).count();
+    this.lastInboundCountAfterRefresh = await this.inboundMessageWrapper.count();
   }
 
-  async sendSequentialMessages(prefix, count) {
+  async sendSequentialMessages(prefix: string, count: number) {
     this.sequentialPrefix = prefix;
     for (let index = 1; index <= count; index += 1) {
       const message = `${prefix} ${index}`;
 
       await this.sendMessage(message);
       await expect.poll(async () => {
-        return this.page.locator(this.selectors.inboundMessageWrapper).filter({
+        return this.inboundMessageWrapper.filter({
           hasText: message
         }).count();
       }, {
@@ -231,7 +246,7 @@ class VisaMessengerPage {
     await this.expectUserMessage(`${prefix} ${count}`);
   }
 
-  async sendNextSequentialMessageAfterRefresh(prefix) {
+  async sendNextSequentialMessageAfterRefresh(prefix: string) {
     if (!this.sequentialPrefix) {
       this.sequentialPrefix = prefix;
     }
@@ -241,7 +256,7 @@ class VisaMessengerPage {
 
     await this.sendMessage(nextMessage);
     await expect.poll(async () => {
-      return this.page.locator(this.selectors.inboundMessageWrapper).filter({
+      return this.inboundMessageWrapper.filter({
         hasText: nextMessage
       }).count();
     }, {
@@ -264,22 +279,22 @@ class VisaMessengerPage {
   }
 
   async expectCookieActionButtonsVisible() {
-    await expect(this.page.locator(this.selectors.acceptCookies)).toBeVisible();
-    await expect(this.page.locator(this.selectors.rejectCookies)).toBeVisible();
-    await expect(this.page.locator(this.selectors.viewCookiesLink)).toBeVisible();
+    await expect(this.acceptCookiesButton).toBeVisible();
+    await expect(this.rejectCookiesButton).toBeVisible();
+    await expect(this.viewCookiesLink).toBeVisible();
   }
 
   async expectCookieActionButtonsHidden() {
-    await expect(this.page.locator(this.selectors.acceptCookies)).toHaveCount(0);
-    await expect(this.page.locator(this.selectors.rejectCookies)).toHaveCount(0);
+    await expect(this.acceptCookiesButton).toHaveCount(0);
+    await expect(this.rejectCookiesButton).toHaveCount(0);
   }
 
   async expectHideCookieMessageVisible() {
-    await expect(this.page.locator(this.selectors.hideCookiesMessage)).toBeVisible();
+    await expect(this.hideCookiesMessage).toBeVisible();
   }
 
   async expectHideCookieMessageHidden() {
-    await expect(this.page.locator(this.selectors.hideCookiesMessage)).toHaveCount(0);
+    await expect(this.hideCookiesMessage).toHaveCount(0);
   }
 
   async expectNotFoundHeading() {
@@ -288,43 +303,43 @@ class VisaMessengerPage {
 
   async expectChatControls() {
     await this.expectChatInputVisible();
-    await expect(this.page.locator(this.selectors.sendButton)).toBeVisible();
-    await expect(this.page.locator(this.selectors.endChatButton)).toBeVisible();
+    await expect(this.sendButton).toBeVisible();
+    await expect(this.endChatButton).toBeVisible();
   }
 
   async expectChatControlsEnabled() {
-    await expect(this.page.locator(this.selectors.messageInput)).toBeEnabled({ timeout: 30_000 });
-    await expect(this.page.locator(this.selectors.sendButton)).toBeEnabled({ timeout: 30_000 });
-    await expect(this.page.locator(this.selectors.endChatButton)).toBeEnabled({ timeout: 30_000 });
+    await expect(this.messageInput).toBeEnabled();
+    await expect(this.sendButton).toBeEnabled();
+    await expect(this.endChatButton).toBeEnabled();
   }
 
   async expectChatControlsDisabled() {
-    await expect(this.page.locator(this.selectors.messageInput)).toBeDisabled();
-    await expect(this.page.locator(this.selectors.sendButton)).toBeDisabled();
-    await expect(this.page.locator(this.selectors.endChatButton)).toBeDisabled();
+    await expect(this.messageInput).toBeDisabled();
+    await expect(this.sendButton).toBeDisabled();
+    await expect(this.endChatButton).toBeDisabled();
   }
 
   async expectChatInputVisible() {
-    await expect(this.page.locator(this.selectors.messageInput)).toBeVisible();
+    await expect(this.messageInput).toBeVisible();
   }
 
-  async expectUserMessage(message) {
-    await expect(this.page.locator(this.selectors.inboundMessageWrapper).filter({ hasText: message }).first()).toBeVisible();
+  async expectUserMessage(message: string) {
+    await expect(this.inboundMessageWrapper.filter({ hasText: message }).first()).toBeVisible();
   }
 
-  async expectUserMessageHidden(message) {
-    await expect(this.page.locator(this.selectors.inboundMessageWrapper).filter({ hasText: message })).toHaveCount(0);
+  async expectUserMessageHidden(message: string) {
+    await expect(this.inboundMessageWrapper.filter({ hasText: message })).toHaveCount(0);
   }
 
-  async expectLatestMetaPrefix(prefix) {
-    const metadata = this.page.locator(this.selectors.messageMetadata).filter({ hasText: prefix });
+  async expectLatestMetaPrefix(prefix: string) {
+    const metadata = this.messageMetadata.filter({ hasText: prefix });
     await expect(metadata.first()).toBeVisible();
     await expect(metadata.first()).toContainText(/\d{2}:\d{2}/);
   }
 
   async expectOneMoreInboundMessage() {
     await expect.poll(async () => {
-      return this.page.locator(this.selectors.outboundMessageWrapper).count();
+      return this.outboundMessageWrapper.count();
     }, {
       timeout: 30_000,
       intervals: [500, 1000, 2000]
@@ -332,7 +347,7 @@ class VisaMessengerPage {
   }
 
   async expectEndChatConfirmationControls() {
-    await expect(this.page.locator(this.selectors.endChatModal)).toBeVisible();
+    await expect(this.endChatModal).toBeVisible();
     await expect(this.page.getByTestId('end-chat-modal-heading')).toContainText('Do you want to end the chat?');
     await expect(this.page.getByRole('button', { name: 'Yes, end chat' })).toBeVisible();
     await expect(this.page.getByRole('button', { name: 'No, keep chatting' })).toBeVisible();
@@ -342,8 +357,8 @@ class VisaMessengerPage {
     await expect(this.page.getByRole('heading', { name: 'Your chat has ended' })).toBeVisible();
   }
 
-  async expectCharacterCounter(text) {
-    await expect(this.page.locator(this.selectors.characterCounter)).toContainText(text);
+  async expectCharacterCounter(text: string) {
+    await expect(this.characterCounter).toContainText(text);
   }
 
   async expectAccessibilityStatement() {
@@ -356,7 +371,7 @@ class VisaMessengerPage {
   }
 
   async expectOfflineBanner() {
-    await expect(this.page.locator(this.selectors.bannerMessage).filter({ hasText: this.offlineBannerText }).first()).toBeVisible();
+    await expect(this.bannerMessage.filter({ hasText: this.offlineBannerText }).first()).toBeVisible();
   }
 
   async reconnectWithRetry() {
@@ -367,7 +382,7 @@ class VisaMessengerPage {
 
       try {
         await expect.poll(async () => {
-          return this.page.locator(this.selectors.bannerMessage).filter({ hasText: this.onlineBannerText }).first().isVisible();
+          return this.bannerMessage.filter({ hasText: this.onlineBannerText }).first().isVisible();
         }, {
           timeout: 10_000
         }).toBe(true);
@@ -384,7 +399,7 @@ class VisaMessengerPage {
   }
 
   async expectOnlineBanner() {
-    await expect(this.page.locator(this.selectors.bannerMessage).filter({ hasText: this.onlineBannerText }).first()).toBeVisible();
+    await expect(this.bannerMessage.filter({ hasText: this.onlineBannerText }).first()).toBeVisible();
   }
 
   async expectCookiesPage() {
@@ -392,19 +407,19 @@ class VisaMessengerPage {
     await expect(this.page.getByRole('heading', { name: 'Cookies', exact: true })).toBeVisible();
   }
 
-  async expectQuickReplyButtons(labels) {
+  async expectQuickReplyButtons(labels: string[]) {
     for (const label of labels) {
       await expect(this.page.getByRole('button', { name: label, exact: true }).first()).toBeVisible();
     }
   }
 
-  async expectAssistantMessageContaining(text) {
-    await expect(this.page.locator(this.selectors.outboundMessageWrapper).filter({ hasText: text }).first()).toBeVisible();
+  async expectAssistantMessageContaining(text: string) {
+    await expect(this.outboundMessageWrapper.filter({ hasText: text }).first()).toBeVisible();
   }
 
   async expectInboundAfterRefresh() {
     await expect.poll(async () => {
-      return this.page.locator(this.selectors.inboundMessageWrapper).count();
+      return this.inboundMessageWrapper.count();
     }, {
       timeout: 20_000,
       intervals: [500, 1000, 2000]
@@ -415,7 +430,7 @@ class VisaMessengerPage {
 
   async expectOlderHistoryFetched() {
     const chatMessages = this.page.locator('.chat-messages');
-    const firstMessage = this.page.locator(this.selectors.inboundMessageWrapper).filter({
+    const firstMessage = this.inboundMessageWrapper.filter({
       has: this.page.getByText(`${this.sequentialPrefix} 1`, { exact: true })
     });
 
@@ -424,7 +439,7 @@ class VisaMessengerPage {
         return 1;
       }
 
-      await chatMessages.evaluate((el) => {
+      await chatMessages.evaluate((el: HTMLElement) => {
         el.scrollTop = 24;
         el.dispatchEvent(new Event('scroll', { bubbles: true }));
         el.scrollTop = 0;
@@ -438,26 +453,28 @@ class VisaMessengerPage {
     }).toBeGreaterThan(0);
 
     await firstMessage.evaluate((message) => {
-      const container = message.closest('.chat-messages');
+      const container = message.closest<HTMLElement>('.chat-messages');
+      if (!container) {
+        throw new Error('Chat message is not inside the chat messages container.');
+      }
       const offset = message.getBoundingClientRect().top - container.getBoundingClientRect().top;
       container.scrollTop += offset;
       container.dispatchEvent(new Event('scroll', { bubbles: true }));
     });
   }
 
-  async expectTopInboundMessage(expectedMessage) {
-    const expected = this.page.locator(this.selectors.inboundMessageWrapper).filter({
+  async expectTopInboundMessage(expectedMessage: string) {
+    const expected = this.inboundMessageWrapper.filter({
       has: this.page.getByText(expectedMessage, { exact: true })
     });
 
     await expect(expected).toBeVisible();
     await expect.poll(async () => expected.evaluate((message) => {
-      const container = message.closest('.chat-messages');
+      const container = message.closest<HTMLElement>('.chat-messages');
+      if (!container) {
+        throw new Error('Chat message is not inside the chat messages container.');
+      }
       return Math.abs(message.getBoundingClientRect().top - container.getBoundingClientRect().top);
     })).toBeLessThanOrEqual(2);
   }
 }
-
-module.exports = {
-  VisaMessengerPage
-};

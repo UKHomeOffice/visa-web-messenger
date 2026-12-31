@@ -1,5 +1,9 @@
-const { expect } = require('@playwright/test');
-const { Given, Then, When } = require('./bdd-fixtures');
+import { expect } from '@playwright/test';
+import { Given, Then, When } from '../fixture/fixtures';
+
+type StepDataTable = {
+  raw(): string[][];
+};
 
 Given('I open the VISA web messenger', async ({ visaPage }) => {
   await visaPage.gotoHome();
@@ -179,7 +183,7 @@ Then('I should see the cookies page', async ({ visaPage }) => {
   await visaPage.expectCookiesPage();
 });
 
-Then('I should see the following quick reply buttons', async ({ visaPage }, dataTable) => {
+Then('I should see the following quick reply buttons', async ({ visaPage }, dataTable: StepDataTable) => {
   const labels = dataTable.raw().map(([value]) => value.trim());
   await visaPage.expectQuickReplyButtons(labels);
 });
