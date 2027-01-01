@@ -1,8 +1,8 @@
 import { expect } from '@playwright/test';
 import type { BrowserContext, Locator, Page } from '@playwright/test';
+import { basePage } from './base-page';
 
-export class VisaMessengerPage {
-  readonly page: Page;
+export class VisaMessengerPage extends basePage {
   readonly context: BrowserContext;
   readonly acceptCookiesButton: Locator;
   readonly rejectCookiesButton: Locator;
@@ -19,6 +19,18 @@ export class VisaMessengerPage {
   readonly closeEndChatButton: Locator;
   readonly confirmEndChatButton: Locator;
   readonly characterCounter: Locator;
+  readonly notFoundHeading: Locator;
+  readonly footerAccessibilityLink: Locator;
+  readonly footerCookiesLink: Locator;
+  readonly messengerHeading: Locator;
+  readonly feedbackLink: Locator;
+  readonly endChatModalHeading: Locator;
+  readonly confirmEndChatDialogButton: Locator;
+  readonly cancelEndChatDialogButton: Locator;
+  readonly chatEndedHeading: Locator;
+  readonly accessibilityStatementHeading: Locator;
+  readonly cookiesHeading: Locator;
+  readonly chatMessages: Locator;
   readonly offlineBannerText = 'You are currently offline. Messages cannot be sent until reconnected to the internet.';
   readonly onlineBannerText = 'You are now online. Messages can now be sent.';
   private lastOutboundCount = 0;
@@ -27,7 +39,7 @@ export class VisaMessengerPage {
   private sequentialPrefix = '';
 
   constructor(page: Page, context: BrowserContext) {
-    this.page = page;
+    super(page);
     this.context = context;
     this.acceptCookiesButton = page.locator('#cookies-accept');
     this.rejectCookiesButton = page.locator('#cookies-reject');
@@ -44,6 +56,18 @@ export class VisaMessengerPage {
     this.closeEndChatButton = page.locator('[data-testid="close-end-chat-modal-button"]');
     this.confirmEndChatButton = page.locator('[data-testid="confirm-end-chat-button"]');
     this.characterCounter = page.locator('[data-testid="character-counter"]');
+    this.notFoundHeading = page.getByRole('heading', { name: 'Page not found' });
+    this.footerAccessibilityLink = page.getByTestId('footer-accessibilty-statement-link');
+    this.footerCookiesLink = page.getByTestId('footer-cookies-link');
+    this.messengerHeading = page.getByRole('heading', { name: 'Home Office UK Visas and Immigration Chat' });
+    this.feedbackLink = page.getByRole('link', { name: 'give your feedback (opens in new tab)' });
+    this.endChatModalHeading = page.getByTestId('end-chat-modal-heading');
+    this.confirmEndChatDialogButton = page.getByRole('button', { name: 'Yes, end chat' });
+    this.cancelEndChatDialogButton = page.getByRole('button', { name: 'No, keep chatting' });
+    this.chatEndedHeading = page.getByRole('heading', { name: 'Your chat has ended' });
+    this.accessibilityStatementHeading = page.getByRole('heading', { name: 'Accessibility statement for Visa' });
+    this.cookiesHeading = page.getByRole('heading', { name: 'Cookies', exact: true });
+    this.chatMessages = page.locator('.chat-messages');
   }
 
   async gotoHome() {
@@ -55,15 +79,15 @@ export class VisaMessengerPage {
   }
 
   async acceptCookies() {
-    await this.acceptCookiesButton.click();
+    await this.click(this.acceptCookiesButton);
   }
 
   async rejectCookies() {
-    await this.rejectCookiesButton.click();
+    await this.click(this.rejectCookiesButton);
   }
 
   async hideCookieAcceptance() {
-    await this.hideCookiesMessage.click();
+    await this.click(this.hideCookiesMessage);
   }
 
   async acceptCookiesIfVisible() {
@@ -91,7 +115,7 @@ export class VisaMessengerPage {
       }
 
       try {
-        await messageInput.fill(message, { timeout: 3_000 });
+        await this.type(messageInput, message, { timeout: 3_000 });
       } catch {
         continue;
       }
@@ -103,7 +127,7 @@ export class VisaMessengerPage {
 
       if (await sendButton.isEnabled().catch(() => false)) {
         try {
-          await sendButton.click({ timeout: 3_000 });
+          await this.click(sendButton, { timeout: 3_000 });
           return;
         } catch {
           // Send can be disabled again during UI transitions; retry the flow.
@@ -112,25 +136,25 @@ export class VisaMessengerPage {
     }
 
     await this.waitForChatReadyOrJourney();
-    await messageInput.fill(message, { timeout: 3_000 });
+    await this.type(messageInput, message, { timeout: 3_000 });
     await expect(sendButton).toBeEnabled({ timeout: 10_000 });
-    await sendButton.click({ timeout: 3_000 });
+    await this.click(sendButton, { timeout: 3_000 });
   }
 
   async openEndChatDialog() {
-    await this.endChatButton.click();
+    await this.click(this.endChatButton);
   }
 
   async cancelEndChat() {
-    await this.closeEndChatButton.click();
+    await this.click(this.closeEndChatButton);
   }
 
   async confirmEndChat() {
-    await this.confirmEndChatButton.click();
+    await this.click(this.confirmEndChatButton);
   }
 
   async fillInput(value: string) {
-    await this.messageInput.fill(value);
+    await this.type(this.messageInput, value);
   }
 
   async typeInput(value: string) {
@@ -142,11 +166,11 @@ export class VisaMessengerPage {
   }
 
   async openFooterAccessibility() {
-    await this.page.getByTestId('footer-accessibilty-statement-link').click();
+    await this.click(this.footerAccessibilityLink);
   }
 
   async openFooterCookies() {
-    await this.page.getByTestId('footer-cookies-link').click();
+    await this.click(this.footerCookiesLink);
   }
 
   async goBack() {
@@ -154,7 +178,7 @@ export class VisaMessengerPage {
   }
 
   async clickQuickReply(buttonText: string) {
-    await this.page.getByRole('button', { name: buttonText, exact: true }).first().click();
+    await this.click(this.page.getByRole('button', { name: buttonText, exact: true }).first());
   }
 
   async waitForChatReadyOrJourney() {
@@ -199,7 +223,7 @@ export class VisaMessengerPage {
     }
 
     try {
-      await quickReply.click({ timeout: 2_000 });
+      await this.click(quickReply, { timeout: 2_000 });
       return true;
     } catch {
       return false;
@@ -268,14 +292,13 @@ export class VisaMessengerPage {
   }
 
   async expectMessengerHeading() {
-    await expect(this.page.getByRole('heading', { name: 'Home Office UK Visas and Immigration Chat' })).toBeVisible();
+    await expect(this.messengerHeading).toBeVisible();
   }
 
   async expectFeedbackLink() {
-    const feedbackLink = this.page.getByRole('link', { name: 'give your feedback (opens in new tab)' });
-    await expect(feedbackLink).toBeVisible();
-    await expect(feedbackLink).toHaveAttribute('href', 'https://ukhomeoffice.qualtrics.com/jfe/form/SV_ehDrH6eJrtGBFMW');
-    await expect(feedbackLink).toHaveAttribute('target', '_blank');
+    await expect(this.feedbackLink).toBeVisible();
+    await expect(this.feedbackLink).toHaveAttribute('href', 'https://ukhomeoffice.qualtrics.com/jfe/form/SV_ehDrH6eJrtGBFMW');
+    await expect(this.feedbackLink).toHaveAttribute('target', '_blank');
   }
 
   async expectCookieActionButtonsVisible() {
@@ -298,7 +321,7 @@ export class VisaMessengerPage {
   }
 
   async expectNotFoundHeading() {
-    await expect(this.page.getByRole('heading', { name: 'Page not found' })).toBeVisible();
+    await expect(this.notFoundHeading).toBeVisible();
   }
 
   async expectChatControls() {
@@ -348,13 +371,13 @@ export class VisaMessengerPage {
 
   async expectEndChatConfirmationControls() {
     await expect(this.endChatModal).toBeVisible();
-    await expect(this.page.getByTestId('end-chat-modal-heading')).toContainText('Do you want to end the chat?');
-    await expect(this.page.getByRole('button', { name: 'Yes, end chat' })).toBeVisible();
-    await expect(this.page.getByRole('button', { name: 'No, keep chatting' })).toBeVisible();
+    await expect(this.endChatModalHeading).toContainText('Do you want to end the chat?');
+    await expect(this.confirmEndChatDialogButton).toBeVisible();
+    await expect(this.cancelEndChatDialogButton).toBeVisible();
   }
 
   async expectChatEndedPage() {
-    await expect(this.page.getByRole('heading', { name: 'Your chat has ended' })).toBeVisible();
+    await expect(this.chatEndedHeading).toBeVisible();
   }
 
   async expectCharacterCounter(text: string) {
@@ -363,7 +386,7 @@ export class VisaMessengerPage {
 
   async expectAccessibilityStatement() {
     await expect(this.page).toHaveURL(/\/accessibility$/);
-    await expect(this.page.getByRole('heading', { name: 'Accessibility statement for Visa' })).toBeVisible();
+    await expect(this.accessibilityStatementHeading).toBeVisible();
   }
 
   async setOffline() {
@@ -404,7 +427,7 @@ export class VisaMessengerPage {
 
   async expectCookiesPage() {
     await expect(this.page).toHaveURL(/\/cookies$/);
-    await expect(this.page.getByRole('heading', { name: 'Cookies', exact: true })).toBeVisible();
+    await expect(this.cookiesHeading).toBeVisible();
   }
 
   async expectQuickReplyButtons(labels: string[]) {
@@ -429,7 +452,6 @@ export class VisaMessengerPage {
   }
 
   async expectOlderHistoryFetched() {
-    const chatMessages = this.page.locator('.chat-messages');
     const firstMessage = this.inboundMessageWrapper.filter({
       has: this.page.getByText(`${this.sequentialPrefix} 1`, { exact: true })
     });
@@ -439,7 +461,7 @@ export class VisaMessengerPage {
         return 1;
       }
 
-      await chatMessages.evaluate((el: HTMLElement) => {
+      await this.chatMessages.evaluate((el: HTMLElement) => {
         el.scrollTop = 24;
         el.dispatchEvent(new Event('scroll', { bubbles: true }));
         el.scrollTop = 0;
