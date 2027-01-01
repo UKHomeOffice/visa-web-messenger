@@ -154,6 +154,14 @@ yarn lint
 yarn lint:fix
 ```
 
+- Run Playwright E2E tests:
+
+```bash
+yarn test:e2e
+```
+
+Drone runs E2E tests against the deployed pull-request environment and publishes the Playwright report using the GitHub App credentials configured for the repository. The nightly E2E pipeline listens for the `nightly_e2e_playwright` Drone cron and requires the `NIGHTLY_E2E_BASE_URL` and `slack_webhook` secrets. It publishes the report to a GitHub release and sends the test summary to Slack.
+
 ### Debugging tips
 
 - env.json fetch failures: open the browser devtools Network tab and check the `/env.json` request and response. If it returns 404 or 500 the app will throw and not mount.
