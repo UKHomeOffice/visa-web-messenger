@@ -32,7 +32,7 @@ export class basePage {
 
     async scanForAccessibilityIssues() {
         await this.page.waitForLoadState('load');
-        await expect(this.headerText).toBeVisible();
+        await expect(this.headerText.first()).toBeVisible();
 
         return new AxeBuilder({ page: this.page })
             // Runs axe in legacy mode: analyses/scans the current page context, without opening a new page

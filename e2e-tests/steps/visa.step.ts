@@ -206,3 +206,7 @@ Then('I should be able to fetch older history by scrolling to top', async ({ pag
 Then('the top message should be {string}', async ({ pages }, expectedMessage) => {
   await pages.visaPage.expectTopInboundMessage(expectedMessage);
 });
+
+Then('the VISA page or state {string} should have no accessibility violations', async ({ pages }, stateName) => {
+    await pages.visaPage.assertAccessibility();
+});
