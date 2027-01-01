@@ -23,11 +23,12 @@ export class basePage {
         await expect(this.page).toHaveTitle(title);
     }
 
-    async assertAccessibility() {
+    async assertAccessibility(pageOrState?: string) {
         const results = await this.scanForAccessibilityIssues();
         // Record violations without stopping the test; it still fails in the final report.That what the expect.soft does.
         // Format violation details as JSON with two-space indentation for readability.
-        expect.soft(results.violations, JSON.stringify(results.violations, null, 2)).toEqual([]);
+        const description = pageOrState ? `${pageOrState}: ` : '';
+        expect.soft(results.violations, `${description}${JSON.stringify(results.violations, null, 2)}`).toEqual([]);
     }
 
     async scanForAccessibilityIssues() {
