@@ -7,26 +7,25 @@ set -euo pipefail
 : "${DRONE_BUILD_NUMBER:?Missing DRONE_BUILD_NUMBER}"
 : "${DRONE_COMMIT_SHA:?Missing DRONE_COMMIT_SHA}"
 
+REPORT_FILE="${REPORT_FILE:-allure-report/index.html}"
+if [ ! -s "$REPORT_FILE" ]; then
+  echo "Missing Allure report at ${REPORT_FILE}" >&2
+  exit 1
+fi
+
 if [ -n "${DRONE_PULL_REQUEST:-}" ]; then
   REPORT_ID="pr-${DRONE_PULL_REQUEST}"
-  RELEASE_NAME="Playwright Report PR #${DRONE_PULL_REQUEST}"
+  RELEASE_NAME="Allure Report PR #${DRONE_PULL_REQUEST}"
   COMMENT_MARKER="<!-- visa-web-messenger-playwright-report -->"
   : "${DRONE_BUILD_LINK:?Missing DRONE_BUILD_LINK}"
 else
   REPORT_ID="nightly"
-  RELEASE_NAME="Nightly Playwright Report"
-fi
-
-if [ ! -d "playwright-report" ]; then
-  echo "Missing playwright-report directory" >&2
-  exit 1
+  RELEASE_NAME="Nightly Allure Report"
 fi
 
 WORK_DIR="$(mktemp -d)"
 trap 'rm -rf "$WORK_DIR"' EXIT
-REPORT_ASSET="playwright-report-${REPORT_ID}-build-${DRONE_BUILD_NUMBER}.zip"
-REPORT_ARCHIVE="${WORK_DIR}/${REPORT_ASSET}"
-zip -qr "$REPORT_ARCHIVE" playwright-report
+REPORT_ASSET="playwright-report-${REPORT_ID}-build-${DRONE_BUILD_NUMBER}.html"
 
 GH_API="https://api.github.com/repos/${DRONE_REPO}"
 TAG_NAME="${REPORT_ID}-playwright-report"
@@ -87,7 +86,7 @@ done < "${WORK_DIR}/asset-ids.txt"
 
 github_request POST \
   "https://uploads.github.com/repos/${DRONE_REPO}/releases/${RELEASE_ID}/assets?name=${REPORT_ASSET}" \
-  '^201$' -H "Content-Type: application/zip" --data-binary @"${REPORT_ARCHIVE}"
+  '^201$' -H "Content-Type: text/html" --data-binary @"${REPORT_FILE}"
 DOWNLOAD_URL="$(jq -er '.browser_download_url | strings | select(length > 0)' "$RESPONSE_FILE")"
 echo "Uploaded report asset: ${DOWNLOAD_URL}"
 
@@ -99,7 +98,7 @@ if [ -z "${DRONE_PULL_REQUEST:-}" ]; then
   exit 0
 fi
 
-COMMENT_BODY="$(printf '%s\nPlaywright HTML report for PR build #%s (download and unzip to view):\n* %s\n\nDrone build: %s\n' \
+COMMENT_BODY="$(printf '%s\nAllure report for PR build #%s (download and open in a browser):\n* %s\n\nDrone build: %s\n' \
   "$COMMENT_MARKER" "$DRONE_BUILD_NUMBER" "$DOWNLOAD_URL" "$DRONE_BUILD_LINK")"
 COMMENT_PAYLOAD="$(jq -n --arg body "$COMMENT_BODY" '{body:$body}')"
 
