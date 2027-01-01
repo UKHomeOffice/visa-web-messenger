@@ -154,6 +154,16 @@ yarn lint
 yarn lint:fix
 ```
 
+- Run Playwright E2E tests:
+
+```bash
+yarn test:e2e
+```
+
+Drone runs E2E tests against the deployed pull-request environment and publishes a single-file Allure HTML report using the repository's existing GitHub App credentials. Download the report and open it in a browser. Generate a report locally from existing `allure-results` with `yarn allure:generate`, or generate and open it with `yarn test:e2e:report`.
+
+The nightly pipeline listens for the `nightly_e2e_playwright` Drone cron and requires the `NIGHTLY_E2E_BASE_URL` and `slack_webhook` secrets, as well as the existing `hof_ukho_gh_app_id`, `hof_ukho_gh_app_pk`, and `hof_ukho_gh_app_install_id` GitHub App secrets. The App needs permission to publish release assets and comment on pull requests. The nightly run saves Playwright JSON results, publishes an Allure report, and posts a Slack summary on success or failure. A missing or invalid result is reported as a failure. Configure the cron and secrets in Drone before enabling it.
+
 ### Debugging tips
 
 - env.json fetch failures: open the browser devtools Network tab and check the `/env.json` request and response. If it returns 404 or 500 the app will throw and not mount.
